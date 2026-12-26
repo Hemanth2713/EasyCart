@@ -1,17 +1,25 @@
 
 package com.example.EasyCart.ServiceImplementation;
 
+import com.example.EasyCart.DTO.LoginRequestDTO;
 import com.example.EasyCart.DTO.UserRequestDTO;
 import com.example.EasyCart.DTO.UserResponseDTO;
 import com.example.EasyCart.Enum.UserStatus;
+import com.example.EasyCart.Exception.PasswordMisMatchException;
 import com.example.EasyCart.Exception.UserFoundException;
 import com.example.EasyCart.Exception.UserNotFoundException;
 import com.example.EasyCart.Model.User;
 import com.example.EasyCart.Repository.UserRepository;
+import com.example.EasyCart.Security.JWTService;
 import com.example.EasyCart.Service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.parameters.P;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -27,6 +35,13 @@ public class UserServiceImplementation implements UserService {
     @Autowired
     private ModelMapper modelMapper;
 
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private JWTService jwtService;
+
+    private BCryptPasswordEncoder encoder=new BCryptPasswordEncoder(12);
     // Save User
     @Override
     public UserResponseDTO saveUser(UserRequestDTO userRequestDTO) {
@@ -39,6 +54,13 @@ public class UserServiceImplementation implements UserService {
         user.setCreatedAt(LocalDateTime.now());
         user.setUpdatedAt(LocalDateTime.now());
         user.setUserStatus(UserStatus.ACTIVE);
+
+        if(userRequestDTO.getPassword().equals(userRequestDTO.getConfirmPassword())){
+            user.setPassword(encoder.encode(userRequestDTO.getPassword()));
+        }
+        else {
+            throw new PasswordMisMatchException("Please enter the Correct Password");
+        }
 
         User savedUser = userRepository.save(user);
 
@@ -137,4 +159,19 @@ public class UserServiceImplementation implements UserService {
 
         return users;
     }
+
+    @Override
+    public String verifyUser(LoginRequestDTO loginRequestDTO) {
+        Authentication authentication=
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                loginRequestDTO.getEmail(),loginRequestDTO.getPassword()));
+        if (authentication.isAuthenticated()){
+            return jwtService.generateToken(loginRequestDTO.getEmail());
+        }
+        else
+            return "Failed";
+    }
+
+
 }

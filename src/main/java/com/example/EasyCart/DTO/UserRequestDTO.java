@@ -21,4 +21,7 @@ public class UserRequestDTO {
     @NotBlank(message = "Mobile number is required")
     @Pattern(regexp = "^[6-9]\\d{9}$", message = "Invalid Indian mobile number")
     private String mobileNo;
+    @NotBlank(message = "Password is Required")
+    private String password;
+    private String confirmPassword;
 }

@@ -74,4 +74,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(exception.getMessage(),HttpStatus.NOT_FOUND);
     }
 
+
+    public ResponseEntity<String> handlePasswordMisMatchException(PasswordMisMatchException exception){
+        log.warn("Handling Password Mis-Match Exception : {}",HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(exception.getMessage(),HttpStatus.NOT_FOUND);
+    }
+
 }

@@ -43,4 +43,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private UserStatus userStatus;
+
+    @NotBlank(message = "Password is Required")
+    private String password;
 }

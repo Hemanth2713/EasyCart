@@ -2,6 +2,7 @@
 package com.example.EasyCart.Controller;
 
 
+import com.example.EasyCart.DTO.LoginRequestDTO;
 import com.example.EasyCart.DTO.UserRequestDTO;
 import com.example.EasyCart.DTO.UserResponseDTO;
 import com.example.EasyCart.Service.UserService;
@@ -19,13 +20,19 @@ public class UserController {
     @Autowired
     private UserService service;
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<UserResponseDTO> addUser(@RequestBody UserRequestDTO userRequestDTO) {
         log.info("Adding the User from the Controller");
         UserResponseDTO user = service.saveUser(userRequestDTO);
         log.info("User saved successfully confirming from Controller End.");
         return new ResponseEntity<>(user, HttpStatus.CREATED);
     }
+
+    @PostMapping("/login")
+    public String getUser(@RequestBody LoginRequestDTO loginRequestDTO){
+        return service.verifyUser(loginRequestDTO);
+    }
+
 
     @GetMapping
     public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
